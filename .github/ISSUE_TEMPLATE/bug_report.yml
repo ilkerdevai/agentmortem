@@ -1,0 +1,22 @@
+name: Bug report
+description: Something crashes or behaves unexpectedly
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Steps to reproduce
+      description: Command or code, plus a minimal input file if possible.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: agentmortem version and Python version
+      placeholder: agentmortem 0.1.0, Python 3.12

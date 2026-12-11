@@ -1,0 +1,13 @@
+{
+  "name": "agentmortem",
+  "version": "0.1.0",
+  "description": "Post-mortems for AI agent runs: a diagnosis skill plus the agentmortem MCP server.",
+  "author": { "name": "İlker Çelebi", "url": "https://github.com/ilkerdevai" },
+  "homepage": "https://github.com/ilkerdevai/agentmortem",
+  "repository": "https://github.com/ilkerdevai/agentmortem",
+  "license": "MIT",
+  "keywords": ["ai-agents", "llm", "debugging", "evaluation", "observability", "tool-calling"],
+  "mcpServers": {
+    "agentmortem": { "command": "agentmortem", "args": ["mcp"] }
+  }
+}

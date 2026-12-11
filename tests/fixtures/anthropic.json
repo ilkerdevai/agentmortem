@@ -1,0 +1,66 @@
+[
+ {
+  "id": "anth-1",
+  "success": false,
+  "tools": [
+   {
+    "name": "get_weather",
+    "description": "Weather",
+    "input_schema": {
+     "type": "object",
+     "properties": {
+      "city": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "city"
+     ]
+    }
+   }
+  ],
+  "messages": [
+   {
+    "role": "user",
+    "content": "Weather in Paris?"
+   },
+   {
+    "role": "assistant",
+    "content": [
+     {
+      "type": "text",
+      "text": "Let me check."
+     },
+     {
+      "type": "tool_use",
+      "id": "tu1",
+      "name": "get_weather",
+      "input": {
+       "location": "Paris"
+      }
+     }
+    ]
+   },
+   {
+    "role": "user",
+    "content": [
+     {
+      "type": "tool_result",
+      "tool_use_id": "tu1",
+      "content": "missing required argument: city",
+      "is_error": true
+     }
+    ]
+   },
+   {
+    "role": "assistant",
+    "content": [
+     {
+      "type": "text",
+      "text": "Sorry, I couldn't get the weather."
+     }
+    ]
+   }
+  ]
+ }
+]

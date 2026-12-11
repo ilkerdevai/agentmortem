@@ -1,0 +1,12 @@
+{
+  "name": "agentmortem",
+  "owner": { "name": "İlker Çelebi", "url": "https://github.com/ilkerdevai" },
+  "metadata": { "description": "agentmortem: post-mortems for AI agent runs." },
+  "plugins": [
+    {
+      "name": "agentmortem",
+      "source": "./",
+      "description": "Post-mortems for AI agent runs: a diagnosis skill plus the agentmortem MCP server."
+    }
+  ]
+}

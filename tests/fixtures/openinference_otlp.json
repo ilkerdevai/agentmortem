@@ -1,0 +1,315 @@
+{
+ "resourceSpans": [
+  {
+   "scopeSpans": [
+    {
+     "spans": [
+      {
+       "traceId": "cccc",
+       "spanId": "a",
+       "name": "AgentExecutor",
+       "startTimeUnixNano": "10",
+       "endTimeUnixNano": "1010",
+       "attributes": [
+        {
+         "key": "openinference.span.kind",
+         "value": {
+          "stringValue": "AGENT"
+         }
+        },
+        {
+         "key": "input.value",
+         "value": {
+          "stringValue": "Find unshipped orders"
+         }
+        },
+        {
+         "key": "output.value",
+         "value": {
+          "stringValue": "Agent stopped due to max iterations."
+         }
+        }
+       ]
+      },
+      {
+       "traceId": "cccc",
+       "spanId": "l0",
+       "name": "ChatOpenAI",
+       "startTimeUnixNano": "11",
+       "endTimeUnixNano": "1011",
+       "attributes": [
+        {
+         "key": "openinference.span.kind",
+         "value": {
+          "stringValue": "LLM"
+         }
+        },
+        {
+         "key": "llm.input_messages.0.message.role",
+         "value": {
+          "stringValue": "user"
+         }
+        },
+        {
+         "key": "llm.input_messages.0.message.content",
+         "value": {
+          "stringValue": "Find unshipped orders"
+         }
+        },
+        {
+         "key": "llm.output_messages.0.message.role",
+         "value": {
+          "stringValue": "assistant"
+         }
+        },
+        {
+         "key": "llm.output_messages.0.message.tool_calls.0.tool_call.id",
+         "value": {
+          "stringValue": "t0"
+         }
+        },
+        {
+         "key": "llm.output_messages.0.message.tool_calls.0.tool_call.function.name",
+         "value": {
+          "stringValue": "search_orders"
+         }
+        },
+        {
+         "key": "llm.output_messages.0.message.tool_calls.0.tool_call.function.arguments",
+         "value": {
+          "stringValue": "{\"page\": 1}"
+         }
+        },
+        {
+         "key": "llm.token_count.prompt",
+         "value": {
+          "intValue": "1000"
+         }
+        }
+       ],
+       "parentSpanId": "a"
+      },
+      {
+       "traceId": "cccc",
+       "spanId": "t0",
+       "name": "search_orders",
+       "startTimeUnixNano": "12",
+       "endTimeUnixNano": "1012",
+       "attributes": [
+        {
+         "key": "openinference.span.kind",
+         "value": {
+          "stringValue": "TOOL"
+         }
+        },
+        {
+         "key": "tool.name",
+         "value": {
+          "stringValue": "search_orders"
+         }
+        },
+        {
+         "key": "input.value",
+         "value": {
+          "stringValue": "{\"page\": 1}"
+         }
+        },
+        {
+         "key": "output.value",
+         "value": {
+          "stringValue": "{\"orders\": [], \"has_more\": true}"
+         }
+        }
+       ],
+       "parentSpanId": "a"
+      },
+      {
+       "traceId": "cccc",
+       "spanId": "l1",
+       "name": "ChatOpenAI",
+       "startTimeUnixNano": "13",
+       "endTimeUnixNano": "1013",
+       "attributes": [
+        {
+         "key": "openinference.span.kind",
+         "value": {
+          "stringValue": "LLM"
+         }
+        },
+        {
+         "key": "llm.input_messages.0.message.role",
+         "value": {
+          "stringValue": "user"
+         }
+        },
+        {
+         "key": "llm.input_messages.0.message.content",
+         "value": {
+          "stringValue": "Find unshipped orders"
+         }
+        },
+        {
+         "key": "llm.output_messages.0.message.role",
+         "value": {
+          "stringValue": "assistant"
+         }
+        },
+        {
+         "key": "llm.output_messages.0.message.tool_calls.0.tool_call.id",
+         "value": {
+          "stringValue": "t1"
+         }
+        },
+        {
+         "key": "llm.output_messages.0.message.tool_calls.0.tool_call.function.name",
+         "value": {
+          "stringValue": "search_orders"
+         }
+        },
+        {
+         "key": "llm.output_messages.0.message.tool_calls.0.tool_call.function.arguments",
+         "value": {
+          "stringValue": "{\"page\": 1}"
+         }
+        },
+        {
+         "key": "llm.token_count.prompt",
+         "value": {
+          "intValue": "1300"
+         }
+        }
+       ],
+       "parentSpanId": "a"
+      },
+      {
+       "traceId": "cccc",
+       "spanId": "t1",
+       "name": "search_orders",
+       "startTimeUnixNano": "14",
+       "endTimeUnixNano": "1014",
+       "attributes": [
+        {
+         "key": "openinference.span.kind",
+         "value": {
+          "stringValue": "TOOL"
+         }
+        },
+        {
+         "key": "tool.name",
+         "value": {
+          "stringValue": "search_orders"
+         }
+        },
+        {
+         "key": "input.value",
+         "value": {
+          "stringValue": "{\"page\": 1}"
+         }
+        },
+        {
+         "key": "output.value",
+         "value": {
+          "stringValue": "{\"orders\": [], \"has_more\": true}"
+         }
+        }
+       ],
+       "parentSpanId": "a"
+      },
+      {
+       "traceId": "cccc",
+       "spanId": "l2",
+       "name": "ChatOpenAI",
+       "startTimeUnixNano": "15",
+       "endTimeUnixNano": "1015",
+       "attributes": [
+        {
+         "key": "openinference.span.kind",
+         "value": {
+          "stringValue": "LLM"
+         }
+        },
+        {
+         "key": "llm.input_messages.0.message.role",
+         "value": {
+          "stringValue": "user"
+         }
+        },
+        {
+         "key": "llm.input_messages.0.message.content",
+         "value": {
+          "stringValue": "Find unshipped orders"
+         }
+        },
+        {
+         "key": "llm.output_messages.0.message.role",
+         "value": {
+          "stringValue": "assistant"
+         }
+        },
+        {
+         "key": "llm.output_messages.0.message.tool_calls.0.tool_call.id",
+         "value": {
+          "stringValue": "t2"
+         }
+        },
+        {
+         "key": "llm.output_messages.0.message.tool_calls.0.tool_call.function.name",
+         "value": {
+          "stringValue": "search_orders"
+         }
+        },
+        {
+         "key": "llm.output_messages.0.message.tool_calls.0.tool_call.function.arguments",
+         "value": {
+          "stringValue": "{\"page\": 1}"
+         }
+        },
+        {
+         "key": "llm.token_count.prompt",
+         "value": {
+          "intValue": "1600"
+         }
+        }
+       ],
+       "parentSpanId": "a"
+      },
+      {
+       "traceId": "cccc",
+       "spanId": "t2",
+       "name": "search_orders",
+       "startTimeUnixNano": "16",
+       "endTimeUnixNano": "1016",
+       "attributes": [
+        {
+         "key": "openinference.span.kind",
+         "value": {
+          "stringValue": "TOOL"
+         }
+        },
+        {
+         "key": "tool.name",
+         "value": {
+          "stringValue": "search_orders"
+         }
+        },
+        {
+         "key": "input.value",
+         "value": {
+          "stringValue": "{\"page\": 1}"
+         }
+        },
+        {
+         "key": "output.value",
+         "value": {
+          "stringValue": "{\"orders\": [], \"has_more\": true}"
+         }
+        }
+       ],
+       "parentSpanId": "a"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
