@@ -106,15 +106,25 @@ def test_step_limit_when_run_ends_mid_tool_use():
     assert cause(r) == "step_limit"
 
 
-def test_acknowledged_error_is_not_ignored():
+def test_acknowledged_error_is_a_tool_failure_not_an_ignored_one():
     r = run(
         U,
         A(calls=[call(1, "f", {})]),
         T(1, '{"error": "denied"}'),
         A("I couldn't complete that because access was denied."),
-        success=False,
     )
-    assert cause(r) == "wrong_answer"
+    d = analyze([r]).diagnoses[0]
+    assert d.cause.code == "tool_failure" and not d.passed
+
+
+def test_generic_agents_sdk_error_text_counts_as_error():
+    r = run(
+        U,
+        A(calls=[call(1, "f", {})]),
+        T(1, "An error occurred while running the tool."),
+        A("Unfortunately I couldn't do that."),
+    )
+    assert cause(r) == "tool_failure"
 
 
 def test_hallucinated_action_needs_a_claim():

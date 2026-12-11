@@ -349,6 +349,22 @@ runs.append(
     }
 )
 
+# r14: tool failure the agent could not recover from
+c1 = call("send_email", {"to": "maya@example.com", "subject": "Your receipt", "body": "Receipt for A-1042"})
+runs.append(
+    {
+        "id": "r14",
+        "success": False,
+        "messages": [
+            SYSTEM,
+            user("Can you resend my receipt for A-1042 to maya@example.com?"),
+            asst(calls=[c1]),
+            tool(c1, "An error occurred while running the tool."),
+            asst("Sorry, I wasn't able to send the receipt right now."),
+        ],
+    }
+)
+
 OUT.mkdir(parents=True, exist_ok=True)
 for r in runs:
     r.setdefault("model", "gpt-5-mini")

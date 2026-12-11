@@ -42,7 +42,10 @@ agentmortem reads agent runs in any of these shapes:
 2. OpenTelemetry traces exported as OTLP/JSON, using the GenAI semantic conventions
    (gen_ai.*) or OpenInference attributes. Each trace becomes one run.
 
-3. A bare list of messages is treated as a single run.
+3. LangChain / LangGraph messages (type "human"/"ai"/"tool") and OpenAI Agents SDK / Responses API
+   items (function_call, function_call_output, mcp_call) in place of chat messages.
+
+4. A bare list of messages is treated as a single run.
 """
 
 server = _Server(

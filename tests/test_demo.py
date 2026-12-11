@@ -16,6 +16,7 @@ EXPECTED = {
     "r11": "ungrounded_answer",
     "r12": "gave_up",
     "r13": "wrong_answer",
+    "r14": "tool_failure",
 }
 
 
@@ -29,11 +30,11 @@ def test_every_failure_type_is_found(report):
 
 
 def test_summary(report):
-    assert (report.total, report.passed, report.failed) == (13, 2, 11)
-    assert report.by_stage() == {"Infrastructure": 1, "Context": 1, "Tool calls": 2, "Control flow": 2, "Answer": 5}
+    assert (report.total, report.passed, report.failed) == (14, 2, 12)
+    assert report.by_stage() == {"Infrastructure": 1, "Context": 1, "Tool calls": 3, "Control flow": 2, "Answer": 5}
     assert report.wasted_calls == 5
     data = report.to_dict()
-    assert data["summary"]["failed"] == 11 and len(data["runs"]) == 13
+    assert data["summary"]["failed"] == 12 and len(data["runs"]) == 14
     assert [i.cause.stage for i in report.fix_plan()][:2] == ["Infrastructure", "Context"]
 
 

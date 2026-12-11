@@ -6,6 +6,7 @@ import json
 import re
 from collections import Counter, defaultdict
 from dataclasses import dataclass, field
+from functools import lru_cache
 
 from . import causes as C
 from .causes import Cause
@@ -43,7 +44,8 @@ UNKNOWN_TOOL_RE = re.compile(
 )
 ERROR_TEXT_RE = re.compile(
     r"^\s*(?:error|exception|traceback|failed|failure|fatal)\b|^\s*\w*(?:Error|Exception)\b|"
-    r"\berror:\s|\bexception:\s|\bhttp\s*[45]\d\d\b|\bstatus(?:_code)?[\"'\s:=]+[45]\d\d\b",
+    r"\berror:\s|\bexception:\s|\bhttp\s*[45]\d\d\b|\bstatus(?:_code)?[\"'\s:=]+[45]\d\d\b|"
+    r"^\s*an? (?:unexpected |internal )?error (?:occurred|happened)|error (?:occurred|happened) while",
     re.I,
 )
 CLAIM_RE = re.compile(
@@ -74,7 +76,12 @@ def tool_error(step: Step) -> bool:
     """Did this tool result fail? Uses the trace's flag first, then the result's text."""
     if step.is_error is not None:
         return step.is_error
-    text = step.content.strip()
+    return _text_is_error(step.content)
+
+
+@lru_cache(maxsize=65536)
+def _text_is_error(content: str) -> bool:
+    text = content.strip()
     if not text:
         return False
     try:
@@ -114,7 +121,7 @@ def detect_infra(run: Run) -> list[Finding]:
     findings = []
     for s in run.steps:
         failed = s.is_error or (s.kind == "tool" and tool_error(s))
-        if failed and INFRA_RE.search(s.content) and not CONTEXT_RE.search(s.content):
+        if failed and INFRA_RE.search(s.content[:2000]) and not CONTEXT_RE.search(s.content[:2000]):
             later_ok = (
                 any(
                     t.kind == "tool" and t.tool_name == s.tool_name and t.index > s.index and not tool_error(t)
@@ -137,7 +144,8 @@ def detect_infra(run: Run) -> list[Finding]:
 
 def detect_context(run: Run) -> list[Finding]:
     for s in run.steps:
-        if (s.is_error or s.kind == "tool") and CONTEXT_RE.search(s.content):
+        candidate = s.is_error or s.kind == "system" or (s.kind == "tool" and tool_error(s))
+        if candidate and CONTEXT_RE.search(s.content[:2000]):
             return [
                 Finding(C.CONTEXT_OVERFLOW, [s.index], f"Step {s.index} hit the context limit: {_snippet(s.content)}")
             ]
@@ -181,7 +189,7 @@ def detect_unknown_tool(run: Run) -> list[Finding]:
                 )
     if not found:
         for s in run.tool_results:
-            if UNKNOWN_TOOL_RE.search(s.content):
+            if (tool_error(s) or len(s.content) < 300) and UNKNOWN_TOOL_RE.search(s.content[:2000]):
                 found.append(
                     Finding(C.UNKNOWN_TOOL, [s.index], f"Step {s.index} reports an unknown tool: {_snippet(s.content)}")
                 )
@@ -212,7 +220,7 @@ def detect_invalid_arguments(run: Run) -> list[Finding]:
                     )
                 ]
     for s in run.tool_results:
-        if tool_error(s) and VALIDATION_RE.search(s.content):
+        if tool_error(s) and VALIDATION_RE.search(s.content[:2000]):
             return [
                 Finding(
                     C.INVALID_ARGUMENTS,
@@ -238,6 +246,30 @@ def detect_repeated_failure(run: Run) -> list[Finding]:
                     {"signature": sig, "count": len(steps)},
                 )
             ]
+    return []
+
+
+def detect_tool_failure(run: Run) -> list[Finding]:
+    """A tool error that nothing fixed, in a run that ended by admitting failure or without an answer."""
+    answer = run.final_answer
+    gave_in = answer is None or is_refusal(answer) or bool(ACK_RE.search(answer))
+    if not gave_in:
+        return []
+    for s in run.tool_results:
+        if tool_error(s):
+            fixed = any(
+                t.kind == "tool" and t.index > s.index and t.tool_name == s.tool_name and not tool_error(t)
+                for t in run.steps
+            )
+            if not fixed:
+                return [
+                    Finding(
+                        C.TOOL_FAILURE,
+                        [s.index],
+                        f"'{s.tool_name or 'A tool'}' failed at step {s.index} ({_snippet(s.content, 80)}) and the "
+                        f"agent could not recover.",
+                    )
+                ]
     return []
 
 
@@ -279,9 +311,13 @@ def detect_loop(run: Run) -> list[Finding]:
 
 def detect_step_limit(run: Run) -> list[Finding]:
     for s in run.steps:
-        if STEP_LIMIT_RE.search(s.content) and (
-            s.is_error or s.kind in ("tool", "system") or (s.kind == "assistant" and len(s.content) < 300)
-        ):
+        candidate = (
+            s.is_error
+            or s.kind == "system"
+            or (s.kind == "tool" and (tool_error(s) or len(s.content) < 300))
+            or (s.kind == "assistant" and len(s.content) < 300)
+        )
+        if candidate and STEP_LIMIT_RE.search(s.content[:2000]):
             return [
                 Finding(C.STEP_LIMIT, [s.index], f"The run hit its step limit at step {s.index}: {_snippet(s.content)}")
             ]
@@ -391,6 +427,7 @@ DETECTORS = (
     detect_unknown_tool,
     detect_invalid_arguments,
     detect_repeated_failure,
+    detect_tool_failure,
     detect_loop,
     detect_step_limit,
     detect_ignored_error,

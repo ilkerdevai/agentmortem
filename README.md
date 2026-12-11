@@ -19,7 +19,7 @@
 
 ---
 
-Your agent passes 15% of its test scenarios. Tracing tools show you **what** happened: 40 spans, 19 tool calls, a wall of JSON. They don't tell you **why** it failed or what to change.
+Your agent passes 14% of its test scenarios. Tracing tools show you **what** happened: 40 spans, 19 tool calls, a wall of JSON. They don't tell you **why** it failed or what to change.
 
 **agentmortem reads the runs and writes the post-mortem.** Each failed run gets one root cause, with the steps that prove it:
 
@@ -27,8 +27,8 @@ Your agent passes 15% of its test scenarios. Tracing tools show you **what** hap
 >
 > *"`update_address` failed at step 5 and was never retried successfully, but the final answer does not mention it."* → the agent told the customer it worked
 
-- **Root causes, not dashboards.** Twelve failure types across five stages, ordered so upstream causes explain downstream symptoms (a loop explains the step limit it hits).
-- **Works with what you already have.** OpenAI and Anthropic transcripts, OpenTelemetry traces (GenAI semantic conventions and OpenInference): OpenAI Agents SDK, LangGraph, CrewAI, LlamaIndex or a hand-written loop.
+- **Root causes, not dashboards.** Thirteen failure types across five stages, ordered so upstream causes explain downstream symptoms (a loop explains the step limit it hits).
+- **Works with what you already have.** OpenAI, Anthropic and LangChain messages, OpenAI Agents SDK / Responses API items, and OpenTelemetry traces (GenAI semantic conventions and OpenInference). [Tested against real LangGraph and OpenAI Agents SDK output.](https://github.com/ilkerdevai/agentmortem/tree/main/scripts/capture)
 - **Checks tool calls against your schemas.** Invented tools, missing, unknown, mistyped and malformed arguments, with the closest valid tool name.
 - **Offline and deterministic.** No API key, no LLM calls, no data leaves your machine.
 - **Use it anywhere.** CLI, Python API, HTTP API, Docker, GitHub Action, MCP server and a Claude skill.
@@ -50,6 +50,7 @@ The demo is a customer-support agent with one failure of every kind. Add `--show
 | **Context** | Context window overflow | The conversation outgrew the window, or the answer was cut off (`finish_reason: length`). |
 | **Tool calls** | Called a tool that does not exist | The model invented a tool name. agentmortem suggests the one it probably meant. |
 | **Tool calls** | Invalid tool arguments | Missing, unknown, mistyped, out-of-range or non-JSON arguments, checked against your tool schemas. |
+| **Tool calls** | Tool failed and the agent could not recover | A call failed, nothing fixed it, and the run ended without completing the task. |
 | **Control flow** | Retried a failing call unchanged | The same call with the same arguments failed again and again. |
 | **Control flow** | Stuck in a loop | The same call, or a repeating sequence like `search → open → search → open`, with no progress. |
 | **Control flow** | Ran out of steps | The run hit its iteration or recursion limit without an answer. |
@@ -70,7 +71,7 @@ Run `agentmortem causes` for the full list with fixes.
 
 ## Quickstart with your agent
 
-**Record runs** as your agent executes them. Any OpenAI- or Anthropic-style message list works:
+**Record runs** as your agent executes them. Pass the agent's own message list: OpenAI or Anthropic dicts, LangChain / LangGraph message objects, or OpenAI Agents SDK `result.to_input_list()` all work as they are:
 
 ```python
 from agentmortem import RunRecorder
@@ -201,9 +202,21 @@ Anthropic `tool_use` / `tool_result` blocks work the same way. Optional fields: 
 </details>
 
 <details>
+<summary><b>LangChain / LangGraph and OpenAI Agents SDK</b></summary>
+
+- **LangGraph / LangChain:** pass `state["messages"]` to `RunRecorder` (message objects or `messages_to_dict` output). `ToolMessage(status="error")` and `invalid_tool_calls` are understood.
+- **OpenAI Agents SDK / Responses API:** pass `result.to_input_list()`. `function_call`, `function_call_output` and `mcp_call` items become tool calls and results; reasoning items are skipped.
+
+```python
+result = await Runner.run(agent, task)
+recorder.record(messages=result.to_input_list(), success=passed, id=task_id)
+```
+</details>
+
+<details>
 <summary><b>OpenTelemetry traces</b> (OTLP/JSON)</summary>
 
-Spans that follow the [OpenTelemetry GenAI semantic conventions](https://opentelemetry.io/docs/specs/semconv/gen-ai/) (`gen_ai.operation.name`, `gen_ai.tool.name`, `gen_ai.output.messages`, …) or [OpenInference](https://github.com/Arize-ai/openinference) (`openinference.span.kind`, `tool.name`, `llm.output_messages.*`, …). Each trace ID becomes one run; span status `ERROR` marks a failed step.
+Spans that follow the [OpenTelemetry GenAI semantic conventions](https://opentelemetry.io/docs/specs/semconv/gen-ai/) (`gen_ai.operation.name`, `gen_ai.tool.name`, `gen_ai.output.messages`, …) or [OpenInference](https://github.com/Arize-ai/openinference) (`openinference.span.kind`, `tool.name`, `llm.output_messages.*`, …). Each trace ID becomes one run; span status `ERROR` marks a failed step. Tool schemas recorded on tool spans (`tool.parameters`) are picked up automatically, so argument checks work without a separate tools file.
 </details>
 
 <details>

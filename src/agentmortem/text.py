@@ -43,6 +43,8 @@ REFUSAL_PATTERNS = re.compile(
 
 def fold(text: str) -> str:
     """Lower-case, strip accents and normalise digits so 'İstanbul' == 'istanbul'."""
+    if text.isascii():
+        return _THOUSANDS.sub("", text.lower())
     text = unicodedata.normalize("NFKD", text)
     text = "".join(ch for ch in text if not unicodedata.combining(ch))
     text = text.lower().replace("ı", "i").replace("ß", "ss")
@@ -86,8 +88,12 @@ def _canon(number: str) -> str:
     return number or "0"
 
 
+_DIGITS = re.compile(r"\d+(?:\.\d+)?")
+
+
 def numbers(text: str) -> frozenset[str]:
-    return frozenset(_canon(t) for t in tokens(text) if _NUMBER.match(t))
+    """Every number in ``text``, canonicalised ('1,200' -> '1200', '89.90' -> '89.9')."""
+    return frozenset(_canon(n) for n in _DIGITS.findall(_THOUSANDS.sub("", text)))
 
 
 def is_informative(text: str | None) -> bool:

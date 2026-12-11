@@ -15,7 +15,7 @@ report = analyze(load_runs(DEMO / "runs.jsonl", tools=load_tools(DEMO / "tools.j
 console = Console(record=True, width=92, force_terminal=True, color_system="truecolor")
 console.print("[bold green]$[/] agentmortem run runs.jsonl --tools tools.json\n")
 render_terminal(report, console, show="none", max_fixes=1, max_items=5)
-console.print("\n [bold]Runs[/]  [dim](3 of 11 failures shown)[/]")
+console.print("\n [bold]Runs[/]  [dim](3 of 12 failures shown)[/]")
 for d in report.diagnoses:
     if d.run.id in {"r06", "r09", "r10"}:
         render_run(d, console)

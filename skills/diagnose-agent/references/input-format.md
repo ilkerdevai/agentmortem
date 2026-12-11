@@ -21,6 +21,11 @@ Anthropic Messages format (`tool_use` / `tool_result` blocks) works the same way
 `success` (also `outcome`, `correct`), `expected_output`, `max_steps`, `context_window`, `model`.
 A file holding only a list of messages is read as one run.
 
+LangChain / LangGraph message dicts (`type: "human" | "ai" | "tool"`, including
+`ToolMessage(status="error")` and `invalid_tool_calls`) and OpenAI Agents SDK / Responses API items
+(`result.to_input_list()`: `function_call`, `function_call_output`, `mcp_call`) are accepted in place
+of chat messages.
+
 ## 2. OpenTelemetry (OTLP/JSON)
 
 Spans following the OpenTelemetry GenAI semantic conventions (`gen_ai.operation.name`,

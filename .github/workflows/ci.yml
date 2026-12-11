@@ -51,7 +51,7 @@ jobs:
           tools: src/agentmortem/demo/tools.json
       - name: Check outputs
         run: |
-          test "${{ steps.triage.outputs.failed }}" = "11"
+          test "${{ steps.triage.outputs.failed }}" = "12"
           test -s agentmortem-report.html
 
   docker:

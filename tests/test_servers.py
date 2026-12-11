@@ -27,7 +27,7 @@ def test_http_api(client, payload, fixtures):
     assert client.get("/health").json()["status"] == "ok"
     assert "loop" in [c["code"] for c in client.get("/v1/causes").json()]
     r = client.post("/v1/analyze", json=payload)
-    assert r.status_code == 200 and r.json()["summary"]["failed"] == 11
+    assert r.status_code == 200 and r.json()["summary"]["failed"] == 12
     assert client.post("/v1/analyze/markdown?show=none", json=payload).text.startswith("# Agent post-mortem")
     assert "text/html" in client.post("/v1/analyze/html", json=payload).headers["content-type"]
     otlp = json.loads((fixtures / "genai_otlp.json").read_text(encoding="utf-8"))
@@ -47,7 +47,7 @@ def test_mcp_tools(demo_runs, demo_tools):
     names = {t.name for t in asyncio.run(mcp_server.server.list_tools())}
     assert names == {"analyze_file", "analyze_runs", "input_format", "list_failure_types"}
     assert "Invalid tool arguments" in mcp_server.analyze_file(str(demo_runs), str(demo_tools))
-    assert json.loads(mcp_server.analyze_file(str(demo_runs), format="json"))["summary"]["runs"] == 13
+    assert json.loads(mcp_server.analyze_file(str(demo_runs), format="json"))["summary"]["runs"] == 14
     md = mcp_server.analyze_runs(
         [{"messages": [{"role": "user", "content": "x"}, {"role": "assistant", "content": "I've emailed you."}]}]
     )

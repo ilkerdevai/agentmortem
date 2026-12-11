@@ -81,6 +81,18 @@ REPEATED_FAILURE = Cause(
     ),
 )
 
+TOOL_FAILURE = Cause(
+    "tool_failure",
+    "Tool failed and the agent could not recover",
+    "Tool calls",
+    "A tool call failed, nothing fixed it, and the run ended without completing the task.",
+    (
+        "Return error messages that say what went wrong and what to try instead; generic errors leave the model stuck.",
+        "Check the failing tool directly: these runs may point at a real bug or a missing permission.",
+        "Give the agent a fallback path (another tool, or asking the user) for this kind of failure.",
+    ),
+)
+
 LOOP = Cause(
     "loop",
     "Stuck in a loop",
@@ -171,6 +183,7 @@ ALL_CAUSES: tuple[Cause, ...] = (
     UNKNOWN_TOOL,
     INVALID_ARGUMENTS,
     REPEATED_FAILURE,
+    TOOL_FAILURE,
     LOOP,
     STEP_LIMIT,
     IGNORED_ERROR,

@@ -8,9 +8,9 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 - Root-cause diagnosis for failed agent runs across infrastructure, context, tool calls, control flow and answers.
-- Readers for OpenAI and Anthropic chat transcripts and OpenTelemetry traces (GenAI semantic conventions and OpenInference).
+- Readers for OpenAI, Anthropic and LangChain messages, OpenAI Agents SDK / Responses API items, and OpenTelemetry traces (GenAI semantic conventions and OpenInference), verified against real LangGraph and OpenAI Agents SDK output.
 - Tool-call checks against JSON Schema: invented tools, missing, unknown, mistyped and malformed arguments.
-- Loop, unchanged-retry and step-limit detection; ignored-error, hallucinated-action and ungrounded-answer checks.
+- Unrecovered tool failures, loop, unchanged-retry and step-limit detection; ignored-error, hallucinated-action and ungrounded-answer checks.
 - CLI with terminal, Markdown, JSON and HTML reports, `--fail-under` for CI and a built-in demo.
 - Python API, `RunRecorder`, HTTP API, MCP server, Claude skill and Claude Code plugin, GitHub Action, Docker image.
 

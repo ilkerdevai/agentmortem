@@ -67,9 +67,112 @@ def tools_from_definitions(defs: Any) -> dict[str, dict[str, Any]] | None:
     return tools or None
 
 
+_LANGCHAIN_ROLES = {
+    "human": "user",
+    "ai": "assistant",
+    "AIMessageChunk": "assistant",
+    "tool": "tool",
+    "system": "system",
+    "function": "tool",
+    "chat": "user",
+}
+
+
+def unwrap_tool_output(text: str) -> tuple[str, bool | None]:
+    """Unwrap a serialized LangChain ToolMessage ({"type": "tool", "data": {...}}) into (content, is_error)."""
+    if not text or not text.lstrip().startswith("{"):
+        return text, None
+    try:
+        data = json.loads(text)
+    except json.JSONDecodeError:
+        return text, None
+    if isinstance(data, Mapping) and data.get("type") == "tool" and isinstance(data.get("data"), Mapping):
+        inner = data["data"]
+        status = inner.get("status")
+        return _text(inner.get("content")), (status == "error") if status else None
+    return text, None
+
+
+def _from_langchain(msg: Mapping[str, Any]) -> dict[str, Any]:
+    """LangChain message dict (model_dump or messages_to_dict) -> OpenAI-style message."""
+    if "data" in msg and isinstance(msg["data"], Mapping):
+        msg = {**msg["data"], "type": msg.get("type", msg["data"].get("type"))}
+    role = _LANGCHAIN_ROLES.get(str(msg.get("type")), "user")
+    out: dict[str, Any] = {"role": role, "content": msg.get("content")}
+    if role == "assistant":
+        calls = [
+            {"id": tc.get("id"), "function": {"name": tc.get("name"), "arguments": tc.get("args")}}
+            for tc in msg.get("tool_calls") or []
+        ]
+        calls += [
+            {"id": tc.get("id"), "function": {"name": tc.get("name"), "arguments": tc.get("args") or ""}}
+            for tc in msg.get("invalid_tool_calls") or []
+        ]
+        if calls:
+            out["tool_calls"] = calls
+        usage = msg.get("usage_metadata") or {}
+        if usage:
+            out["usage"] = usage
+        meta = msg.get("response_metadata") or {}
+        if meta.get("finish_reason") or meta.get("stop_reason"):
+            out["finish_reason"] = meta.get("finish_reason") or meta.get("stop_reason")
+    elif role == "tool":
+        out["tool_call_id"] = msg.get("tool_call_id")
+        out["name"] = msg.get("name")
+        if msg.get("status") == "error":
+            out["is_error"] = True
+    return out
+
+
+def normalize_messages(messages: Sequence[Any]) -> list[dict[str, Any]]:
+    """Bring LangChain messages and OpenAI Responses / Agents SDK items into one chat shape."""
+    out: list[dict[str, Any]] = []
+    for msg in messages:
+        if not isinstance(msg, Mapping):
+            raise FormatError(f"message is not an object: {msg!r:.80}")
+        kind = msg.get("type")
+        if kind in _LANGCHAIN_ROLES and ("role" not in msg or "data" in msg):
+            out.append(_from_langchain(msg))
+        elif kind in ("function_call", "mcp_call", "custom_tool_call"):  # OpenAI Responses API
+            call = {
+                "id": msg.get("call_id") or msg.get("id"),
+                "function": {"name": msg.get("name"), "arguments": msg.get("arguments", msg.get("input"))},
+            }
+            last = out[-1] if out else None
+            if last and last.get("role") == "assistant" and last.get("_responses"):
+                last["tool_calls"].append(call)
+            else:
+                out.append({"role": "assistant", "content": "", "tool_calls": [call], "_responses": True})
+            if kind == "mcp_call" and ("output" in msg or "error" in msg):
+                out.append(
+                    {
+                        "role": "tool",
+                        "tool_call_id": call["id"],
+                        "name": msg.get("name"),
+                        "content": msg.get("error") or msg.get("output") or "",
+                        "is_error": bool(msg.get("error")),
+                    }
+                )
+        elif kind in ("function_call_output", "custom_tool_call_output"):
+            out.append({"role": "tool", "tool_call_id": msg.get("call_id"), "content": msg.get("output")})
+        elif kind in ("reasoning", "web_search_call", "file_search_call", "computer_call", "image_generation_call"):
+            continue
+        elif kind == "message" or "role" in msg:
+            item = dict(msg)
+            if item.get("role") == "assistant" and out and out[-1].get("_responses") and not item.get("tool_calls"):
+                out[-1].pop("_responses", None)
+            out.append(item)
+        else:
+            raise FormatError(f"unknown message role: {msg.get('role')!r} (type {kind!r})")
+    for item in out:
+        item.pop("_responses", None)
+    return out
+
+
 def steps_from_messages(messages: Sequence[Mapping[str, Any]]) -> list[Step]:
     steps: list[Step] = []
     names_by_id: dict[str, str] = {}
+    messages = normalize_messages(messages)
 
     def add(**kw: Any) -> None:
         steps.append(Step(index=len(steps), **kw))
@@ -86,9 +189,13 @@ def steps_from_messages(messages: Sequence[Mapping[str, Any]]) -> list[Step]:
 
         if role == "assistant":
             calls: list[ToolCall] = []
+            if isinstance(content, list) and all(isinstance(b, Mapping) for b in content):
+                content = [b for b in content if b.get("type") != "tool_use"] + [
+                    b for b in content if b.get("type") == "tool_use"
+                ]
             for tc in msg.get("tool_calls") or []:  # OpenAI
                 fn = tc.get("function", tc)
-                args, raw = parse_arguments(fn.get("arguments"))
+                args, raw = parse_arguments(fn.get("arguments", fn.get("args")))
                 call = ToolCall(name=str(fn.get("name", "")), arguments=args, raw_arguments=raw, id=tc.get("id"))
                 calls.append(call)
             if isinstance(content, list):  # Anthropic tool_use blocks
@@ -116,12 +223,13 @@ def steps_from_messages(messages: Sequence[Mapping[str, Any]]) -> list[Step]:
 
         if role in ("tool", "function"):  # OpenAI tool result
             call_id = msg.get("tool_call_id")
+            text, wrapped_error = unwrap_tool_output(_text(content))
             add(
                 kind="tool",
-                content=_text(content),
+                content=text,
                 tool_call_id=call_id,
                 tool_name=msg.get("name") or names_by_id.get(call_id or ""),
-                is_error=msg.get("is_error"),
+                is_error=msg.get("is_error") if msg.get("is_error") is not None else wrapped_error,
             )
             continue
 
@@ -152,7 +260,8 @@ def steps_from_messages(messages: Sequence[Mapping[str, Any]]) -> list[Step]:
 
 def run_from_record(record: Mapping[str, Any], index: int = 0) -> Run:
     """Build a Run from {"messages": [...], "tools": [...], "success": bool, ...}."""
-    messages = record.get("messages") or record.get("transcript") or record.get("conversation")
+    key = next((k for k in ("messages", "transcript", "conversation") if k in record), None)
+    messages = record.get(key) if key else None
     if not isinstance(messages, list):
         raise FormatError(f"run {index + 1}: no 'messages' list")
     success = record.get("success", record.get("outcome", record.get("correct")))

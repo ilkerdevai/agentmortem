@@ -11,12 +11,12 @@ ROOT = Path(__file__).resolve().parents[1]
 def test_demo(capsys):
     assert main(["demo", "--show", "all"]) == 0
     out = capsys.readouterr().out
-    assert "success rate 15%" in out and "Claimed an action it never took" in out
+    assert "success rate 14%" in out and "Claimed an action it never took" in out
 
 
 def test_formats_and_saves(tmp_path, demo_runs, demo_tools, capsys):
     assert main(["run", str(demo_runs), "-t", str(demo_tools), "-f", "json"]) == 0
-    assert json.loads(capsys.readouterr().out)["summary"]["failed"] == 11
+    assert json.loads(capsys.readouterr().out)["summary"]["failed"] == 12
     paths = {k: tmp_path / f"r.{k}" for k in ("json", "md", "html")}
     assert (
         main(
