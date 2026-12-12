@@ -9,7 +9,7 @@
   <a href="https://github.com/ilkerdevai/agentmortem/actions/workflows/ci.yml"><img src="https://github.com/ilkerdevai/agentmortem/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <a href="https://pypi.org/project/agentmortem/"><img src="https://img.shields.io/pypi/v/agentmortem?color=ef4444" alt="PyPI"></a>
   <a href="https://github.com/marketplace/actions/agentmortem"><img src="https://img.shields.io/badge/GitHub%20Marketplace-agentmortem-2088FF?logo=githubactions&logoColor=white" alt="GitHub Marketplace"></a>
-  <img src="https://img.shields.io/badge/python-3.10%2B-3776AB" alt="Python 3.10+">
+  <a href="https://pypi.org/project/agentmortem/"><img src="https://img.shields.io/pypi/pyversions/agentmortem" alt="Python versions"></a>
   <a href="https://github.com/ilkerdevai/agentmortem/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-MIT-green" alt="MIT license"></a>
 </p>
 
