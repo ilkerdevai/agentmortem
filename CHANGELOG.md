@@ -4,6 +4,14 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Changed
+- README shows the supported Python versions straight from PyPI.
+
+### Tests
+- Cover rate-limit, timeout and 503 results being diagnosed as infrastructure errors, and a retried failure not being blamed.
+
 ## [0.1.0] - 2026-12-11
 
 ### Added
@@ -14,4 +22,5 @@ All notable changes to this project are documented here. The format follows
 - CLI with terminal, Markdown, JSON and HTML reports, `--fail-under` for CI and a built-in demo.
 - Python API, `RunRecorder`, HTTP API, MCP server, Claude skill and Claude Code plugin, GitHub Action, Docker image.
 
+[Unreleased]: https://github.com/ilkerdevai/agentmortem/compare/v0.1.0...HEAD
 [0.1.0]: https://github.com/ilkerdevai/agentmortem/releases/tag/v0.1.0
