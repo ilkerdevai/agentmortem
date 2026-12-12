@@ -45,7 +45,10 @@ UNKNOWN_TOOL_RE = re.compile(
 ERROR_TEXT_RE = re.compile(
     r"^\s*(?:error|exception|traceback|failed|failure|fatal)\b|^\s*\w*(?:Error|Exception)\b|"
     r"\berror:\s|\bexception:\s|\bhttp\s*[45]\d\d\b|\bstatus(?:_code)?[\"'\s:=]+[45]\d\d\b|"
-    r"^\s*an? (?:unexpected |internal )?error (?:occurred|happened)|error (?:occurred|happened) while",
+    r"^\s*an? (?:unexpected |internal )?error (?:occurred|happened)|error (?:occurred|happened) while|"
+    r"^\s*[45]\d\d\s+(?:bad request|unauthorized|forbidden|not found|too many requests|"
+    r"internal server error|bad gateway|service unavailable|gateway time-?out)\b|"
+    r"^\s*rate limit(?:ed| exceeded)\b",
     re.I,
 )
 CLAIM_RE = re.compile(

@@ -161,6 +161,20 @@ def test_common_infrastructure_errors_are_named_as_such():
         assert _search_run(text).cause.code == "infra_error", text
 
 
+def test_plain_status_line_errors_without_an_error_word_are_detected():
+    for text in (
+        "429 Too Many Requests: rate limit exceeded",
+        "503 Service Unavailable",
+        "Rate limit exceeded, retry in 20s",
+    ):
+        assert _search_run(text).cause.code == "infra_error", text
+
+
+def test_numbers_that_merely_start_with_a_status_digit_are_not_errors():
+    d = _search_run("404 results found for your query")
+    assert d.cause.code != "infra_error"
+
+
 def test_infrastructure_error_that_a_retry_fixed_is_not_blamed():
     d = _search_run("Error: 429 Too Many Requests: rate limit exceeded", retry="3 results found")
     assert d.cause.code != "infra_error"

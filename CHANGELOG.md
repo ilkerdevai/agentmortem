@@ -6,6 +6,9 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+- Tool results that are only an HTTP status line (for example `429 Too Many Requests`) or `Rate limit exceeded` are now recognised as errors even without the word "Error".
+
 ### Changed
 - README shows the supported Python versions straight from PyPI.
 
