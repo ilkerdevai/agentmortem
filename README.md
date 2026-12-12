@@ -14,7 +14,7 @@
 </p>
 
 <p align="center">
-  <img src="https://ilkerdevai.github.io/agentmortem/demo.svg" alt="agentmortem report: failures by stage, a prioritised fix list and per-run explanations" width="860">
+  <img src="https://raw.githubusercontent.com/ilkerdevai/agentmortem/main/docs/demo.svg" alt="agentmortem report: failures by stage, a prioritised fix list and per-run explanations" width="860">
 </p>
 
 ---
