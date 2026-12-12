@@ -133,3 +133,34 @@ def test_responses_api_items_with_reasoning_and_mcp_calls():
     )
     assert [s.kind for s in d.run.steps] == ["user", "assistant", "tool", "assistant"]
     assert d.cause.code == "ignored_error"
+
+
+def _search_run(result, *, retry=None):
+    call = [{"id": "c1", "type": "function", "function": {"name": "search", "arguments": "{}"}}]
+    msgs = [
+        {"role": "user", "content": "find it"},
+        {"role": "assistant", "content": None, "tool_calls": call},
+        {"role": "tool", "tool_call_id": "c1", "content": result},
+    ]
+    if retry:
+        retry_call = [{"id": "c2", "type": "function", "function": {"name": "search", "arguments": "{}"}}]
+        msgs += [
+            {"role": "assistant", "content": None, "tool_calls": retry_call},
+            {"role": "tool", "tool_call_id": "c2", "content": retry},
+        ]
+    msgs.append({"role": "assistant", "content": "Done, here is the answer."})
+    return one(msgs, success=False)
+
+
+def test_common_infrastructure_errors_are_named_as_such():
+    for text in (
+        "Error: 429 Too Many Requests: rate limit exceeded",
+        "Error: request timed out after 30s",
+        "HTTP 503 Service Unavailable",
+    ):
+        assert _search_run(text).cause.code == "infra_error", text
+
+
+def test_infrastructure_error_that_a_retry_fixed_is_not_blamed():
+    d = _search_run("Error: 429 Too Many Requests: rate limit exceeded", retry="3 results found")
+    assert d.cause.code != "infra_error"
