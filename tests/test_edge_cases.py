@@ -170,6 +170,32 @@ def test_plain_status_line_errors_without_an_error_word_are_detected():
         assert _search_run(text).cause.code == "infra_error", text
 
 
+def test_bare_network_failures_are_named_as_infrastructure_errors():
+    for text in (
+        "Connection refused",
+        "ECONNRESET: socket hang up",
+        "connect ETIMEDOUT 10.0.0.1:443",
+        "The request timed out",
+        "Timeout after 30s",
+    ):
+        assert _search_run(text).cause.code == "infra_error", text
+
+
+def test_bare_os_and_http_failures_count_as_tool_errors():
+    from agentmortem.detect import _text_is_error
+
+    for text in (
+        "Permission denied",
+        "No such file or directory: 'data.csv'",
+        "bash: foo: command not found",
+        "Request failed with status code 500",
+        "Could not connect to the server",
+    ):
+        assert _text_is_error(text), text
+    for text in ("3 results found", "Found 12 files", "Saved to /tmp/out.csv"):
+        assert not _text_is_error(text), text
+
+
 def test_numbers_that_merely_start_with_a_status_digit_are_not_errors():
     d = _search_run("404 results found for your query")
     assert d.cause.code != "infra_error"

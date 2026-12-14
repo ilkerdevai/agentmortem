@@ -16,7 +16,8 @@ from .text import is_refusal, numbers
 
 INFRA_RE = re.compile(
     r"rate.?limit|too many requests|\b429\b|\b50[234]\b|\b529\b|timed? ?out|timeout|service unavailable|"
-    r"bad gateway|connection (?:reset|refused|error|aborted)|temporarily unavailable|overloaded",
+    r"bad gateway|connection (?:reset|refused|error|aborted)|temporarily unavailable|overloaded|"
+    r"\beconn\w+|\betimedout\b|\benotfound\b|socket hang up",
     re.I,
 )
 CONTEXT_RE = re.compile(
@@ -48,7 +49,10 @@ ERROR_TEXT_RE = re.compile(
     r"^\s*an? (?:unexpected |internal )?error (?:occurred|happened)|error (?:occurred|happened) while|"
     r"^\s*[45]\d\d\s+(?:bad request|unauthorized|forbidden|not found|too many requests|"
     r"internal server error|bad gateway|service unavailable|gateway time-?out)\b|"
-    r"^\s*rate limit(?:ed| exceeded)\b",
+    r"^\s*rate limit(?:ed| exceeded)\b|"
+    r"^\s*(?:connection (?:reset|refused|error|aborted)|(?:the )?request timed out|timeout (?:after|exceeded|error)|"
+    r"could not connect|permission denied|no such file or directory)\b|"
+    r"\bE(?:CONN\w+|TIMEDOUT|NOTFOUND)\b|\bstatus code [45]\d\d\b|: command not found\b",
     re.I,
 )
 CLAIM_RE = re.compile(
