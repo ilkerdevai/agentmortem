@@ -9,6 +9,7 @@ All notable changes to this project are documented here. The format follows
 ### Fixed
 - Tool results that are only an HTTP status line (for example `429 Too Many Requests`) or `Rate limit exceeded` are now recognised as errors even without the word "Error".
 - Bare network and OS failures (`Connection refused`, `ECONNRESET`, `ETIMEDOUT`, `Permission denied`, `No such file or directory`, `command not found`, `Request failed with status code 500`) are recognised as tool errors, and connection/timeout ones are diagnosed as infrastructure errors.
+- Bare auth, quota and server failures (`Unauthorized`, `Forbidden`, `Access denied`, `Invalid API key`, `Internal server error`, `Quota exceeded`, `insufficient_quota`) are recognised as tool errors; quota and server errors are diagnosed as infrastructure errors.
 
 ### Changed
 - README shows the supported Python versions straight from PyPI.

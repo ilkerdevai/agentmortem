@@ -196,6 +196,25 @@ def test_bare_os_and_http_failures_count_as_tool_errors():
         assert not _text_is_error(text), text
 
 
+def test_quota_and_server_errors_are_named_as_infrastructure_errors():
+    for text in (
+        "Internal server error",
+        "Quota exceeded for this project",
+        "You exceeded your current quota, please check your plan",
+        "insufficient_quota",
+    ):
+        assert _search_run(text).cause.code == "infra_error", text
+
+
+def test_bare_auth_failures_count_as_tool_errors():
+    from agentmortem.detect import _text_is_error
+
+    for text in ("Unauthorized", "Forbidden: no access", "Access denied", "Invalid API key", "Authentication failed"):
+        assert _text_is_error(text), text
+    for text in ("Access granted for user", "Done. 3 files written."):
+        assert not _text_is_error(text), text
+
+
 def test_numbers_that_merely_start_with_a_status_digit_are_not_errors():
     d = _search_run("404 results found for your query")
     assert d.cause.code != "infra_error"
