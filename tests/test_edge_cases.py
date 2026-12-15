@@ -215,6 +215,30 @@ def test_bare_auth_failures_count_as_tool_errors():
         assert not _text_is_error(text), text
 
 
+def test_dns_and_tls_failures_are_named_as_infrastructure_errors():
+    for text in (
+        "Name or service not known",
+        "Network is unreachable",
+        "SSL: CERTIFICATE_VERIFY_FAILED certificate verify failed",
+    ):
+        assert _search_run(text).cause.code == "infra_error", text
+
+
+def test_bare_system_failures_count_as_tool_errors():
+    from agentmortem.detect import _text_is_error
+
+    for text in (
+        "Segmentation fault",
+        "Operation not permitted",
+        "No space left on device",
+        "fetch failed",
+        "File not found: a.txt",
+    ):
+        assert _text_is_error(text), text
+    for text in ("Saved 3 rows", "Files found: 4"):
+        assert not _text_is_error(text), text
+
+
 def test_numbers_that_merely_start_with_a_status_digit_are_not_errors():
     d = _search_run("404 results found for your query")
     assert d.cause.code != "infra_error"
