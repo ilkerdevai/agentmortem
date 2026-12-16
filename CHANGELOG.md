@@ -11,6 +11,7 @@ All notable changes to this project are documented here. The format follows
 - Bare network and OS failures (`Connection refused`, `ECONNRESET`, `ETIMEDOUT`, `Permission denied`, `No such file or directory`, `command not found`, `Request failed with status code 500`) are recognised as tool errors, and connection/timeout ones are diagnosed as infrastructure errors.
 - Bare auth, quota and server failures (`Unauthorized`, `Forbidden`, `Access denied`, `Invalid API key`, `Internal server error`, `Quota exceeded`, `insufficient_quota`) are recognised as tool errors; quota and server errors are diagnosed as infrastructure errors.
 - Bare DNS, TLS and system failures (`Name or service not known`, `Network is unreachable`, `CERTIFICATE_VERIFY_FAILED`, `Segmentation fault`, `Operation not permitted`, `No space left on device`, `fetch failed`, `File not found`) are recognised as tool errors; DNS, network and TLS ones are diagnosed as infrastructure errors.
+- Common Turkish error texts (`Hata:`, `Bağlantı reddedildi`, `Zaman aşımı`, `Erişim reddedildi`, `Dosya bulunamadı`, `Çok fazla istek`, `Hız sınırı aşıldı`) are recognised as tool errors; connection, timeout and rate-limit ones are diagnosed as infrastructure errors.
 
 ### Changed
 - README shows the supported Python versions straight from PyPI.

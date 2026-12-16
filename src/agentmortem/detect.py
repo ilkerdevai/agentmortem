@@ -19,6 +19,7 @@ INFRA_RE = re.compile(
     r"bad gateway|connection (?:reset|refused|error|aborted)|temporarily unavailable|overloaded|"
     r"\beconn\w+|\betimedout\b|\benotfound\b|socket hang up|internal server error|name or service not known|network is unreachable|"
     r"certificate_verify_failed|"
+    r"bağlantı (?:reddedildi|hatası|kesildi)|zaman aşımı|çok fazla istek|hız sınırı aşıldı|sunucu hatası|"
     r"quota exceeded|insufficient_quota|exceeded your current quota",
     re.I,
 )
@@ -60,7 +61,11 @@ ERROR_TEXT_RE = re.compile(
     r"\binsufficient_quota\b|\byou exceeded your current quota\b|"
     r"^\s*(?:segmentation fault|operation not permitted|name or service not known|network is unreachable|"
     r"no space left on device|fetch failed|file not found)\b|"
-    r"\bCERTIFICATE_VERIFY_FAILED\b",
+    r"\bCERTIFICATE_VERIFY_FAILED\b|"
+    r"^\s*(?:hata|istisna)\s*:|"
+    r"^\s*(?:bağlantı (?:reddedildi|hatası|kesildi)|zaman aşımı|(?:istek )?zaman aşımına uğradı|"
+    r"erişim reddedildi|yetkisiz erişim|izin reddedildi|dosya bulunamadı|"
+    r"çok fazla istek|hız sınırı aşıldı|sunucu hatası)\b",
     re.I,
 )
 CLAIM_RE = re.compile(

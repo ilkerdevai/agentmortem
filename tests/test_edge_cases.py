@@ -239,6 +239,31 @@ def test_bare_system_failures_count_as_tool_errors():
         assert not _text_is_error(text), text
 
 
+def test_turkish_network_failures_are_named_as_infrastructure_errors():
+    for text in (
+        "Bağlantı reddedildi",
+        "Zaman aşımı: sunucu yanıt vermedi",
+        "Çok fazla istek, lütfen sonra tekrar deneyin",
+        "Hız sınırı aşıldı",
+    ):
+        assert _search_run(text).cause.code == "infra_error", text
+
+
+def test_turkish_error_texts_count_as_tool_errors():
+    from agentmortem.detect import _text_is_error
+
+    for text in (
+        "Hata: dosya açılamadı",
+        "Erişim reddedildi",
+        "Yetkisiz erişim",
+        "Dosya bulunamadı: veri.csv",
+        "İzin reddedildi",
+    ):
+        assert _text_is_error(text), text
+    for text in ("3 sonuç bulundu", "Dosya kaydedildi", "Hatasız tamamlandı"):
+        assert not _text_is_error(text), text
+
+
 def test_numbers_that_merely_start_with_a_status_digit_are_not_errors():
     d = _search_run("404 results found for your query")
     assert d.cause.code != "infra_error"

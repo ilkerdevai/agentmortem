@@ -233,7 +233,7 @@ Tracing platforms such as Langfuse, Arize Phoenix and LangSmith **record** what 
 
 ## Limitations
 
-- Detection is heuristic. Error and claim patterns are tuned for English; unusual error formats may be missed. Every finding cites its steps, so it is quick to verify.
+- Detection is heuristic. Error and claim patterns are tuned for English (a few common Turkish error texts are also recognised); unusual error formats may be missed. Every finding cites its steps, so it is quick to verify.
 - Without outcome labels or expected outputs, wrong answers from clean-looking runs cannot be detected.
 - Multi-agent hand-offs are flattened into one run per trace; per-agent attribution is on the roadmap.
 
