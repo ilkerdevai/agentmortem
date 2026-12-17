@@ -13,7 +13,9 @@ def test_readme_python_api_snippet_runs_against_the_demo(capsys):
     blocks = re.findall(r"```python\n(.*?)```", readme, re.S)
     snippet = next(b for b in blocks if "analyze(load_runs(" in b)
     demo = resources.files("agentmortem") / "demo"
-    snippet = snippet.replace("runs.jsonl", str(demo / "runs.jsonl")).replace("tools.json", str(demo / "tools.json"))
+    snippet = snippet.replace("runs.jsonl", (demo / "runs.jsonl").as_posix()).replace(
+        "tools.json", (demo / "tools.json").as_posix()
+    )
     exec(compile(snippet, "README.md", "exec"), {})
     out = capsys.readouterr().out
     assert "runs succeeded" in out
