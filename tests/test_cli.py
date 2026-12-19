@@ -92,6 +92,29 @@ def test_all_passing_report():
     assert "Every run succeeded" in render_markdown(report)
 
 
+def test_empty_input_does_not_claim_every_run_succeeded(tmp_path, capsys):
+    from agentmortem.render import render_markdown
+
+    empty = tmp_path / "empty.jsonl"
+    empty.write_text("")
+    assert main(["run", str(empty)]) == 0
+    out = capsys.readouterr().out
+    assert "No runs found" in out
+    assert "Every run succeeded" not in out
+
+    from agentmortem import analyze
+
+    md = render_markdown(analyze([]))
+    assert "No runs found" in md
+    assert "Every run succeeded" not in md
+
+
+def test_empty_input_still_fails_the_ci_gate(tmp_path):
+    empty = tmp_path / "empty.jsonl"
+    empty.write_text("")
+    assert main(["run", str(empty), "--fail-under", "0.9"]) == 1
+
+
 def test_metadata_files():
     import yaml
 

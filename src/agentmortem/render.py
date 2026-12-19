@@ -85,6 +85,9 @@ def render_terminal(
     )
 
     if not report.failed:
+        if not report.total:
+            console.print(Padding("[bold yellow]No runs found in the input.[/] Check the file and its format.", (1, 2)))
+            return
         console.print(Padding("[bold green]Every run succeeded.[/] Nothing to investigate.", (1, 2)))
         return
 
@@ -146,6 +149,8 @@ def render_markdown(report: Report, show: str = "failed") -> str:
         "",
     ]
     if not report.failed:
+        if not report.total:
+            return "\n".join([*out, "No runs found in the input. Check the file and its format."]) + "\n"
         return "\n".join([*out, "Every run succeeded. Nothing to investigate."]) + "\n"
     out += ["## Where runs fail", "", "| Stage | Failures | Share |", "|---|---:|---:|"]
     for stage, count in report.by_stage().items():
