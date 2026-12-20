@@ -13,6 +13,7 @@ All notable changes to this project are documented here. The format follows
 - Bare DNS, TLS and system failures (`Name or service not known`, `Network is unreachable`, `CERTIFICATE_VERIFY_FAILED`, `Segmentation fault`, `Operation not permitted`, `No space left on device`, `fetch failed`, `File not found`) are recognised as tool errors; DNS, network and TLS ones are diagnosed as infrastructure errors.
 - Common Turkish error texts (`Hata:`, `Bağlantı reddedildi`, `Zaman aşımı`, `Erişim reddedildi`, `Dosya bulunamadı`, `Çok fazla istek`, `Hız sınırı aşıldı`) are recognised as tool errors; connection, timeout and rate-limit ones are diagnosed as infrastructure errors.
 - An input with no runs (an empty file or `[]`) now reports "No runs found in the input" instead of "Every run succeeded".
+- Input and tool files that start with a UTF-8 byte order mark (added by PowerShell redirects and Excel exports) now load instead of failing with `invalid JSON`.
 
 ### Changed
 - README shows the supported Python versions straight from PyPI.

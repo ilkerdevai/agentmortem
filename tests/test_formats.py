@@ -88,3 +88,21 @@ def test_tools_file_shapes(tmp_path, demo_tools):
     mcp_style = tmp_path / "mcp.json"
     mcp_style.write_text(json.dumps({"tools": [{"name": "search", "inputSchema": {"type": "object"}}]}))
     assert load_tools(mcp_style) == {"search": {"type": "object"}}
+
+
+def test_files_with_a_utf8_bom_load(tmp_path):
+    """Windows tools (PowerShell redirects, Excel exports) prepend a BOM."""
+    from agentmortem import load_runs, load_tools
+
+    run = {"messages": [{"role": "user", "content": "hi"}, {"role": "assistant", "content": "hello"}]}
+    runs = tmp_path / "runs.jsonl"
+    runs.write_bytes(b"\xef\xbb\xbf" + json.dumps(run).encode() + b"\n")
+    assert len(load_runs(runs)) == 1
+
+    as_json = tmp_path / "runs.json"
+    as_json.write_bytes(b"\xef\xbb\xbf" + json.dumps([run]).encode())
+    assert len(load_runs(as_json)) == 1
+
+    tools = tmp_path / "tools.json"
+    tools.write_bytes(b"\xef\xbb\xbf" + json.dumps([{"name": "t", "parameters": {"type": "object"}}]).encode())
+    assert "t" in load_tools(tools)

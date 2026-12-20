@@ -17,7 +17,7 @@ __all__ = ["FormatError", "load_runs", "load_tools", "runs_from_data"]
 def _read(path: Path) -> Any:
     if not path.exists():
         raise FormatError(f"file not found: {path}")
-    raw = path.read_text(encoding="utf-8")
+    raw = path.read_text(encoding="utf-8-sig")  # tolerate a BOM (Windows tools add one)
     stripped = raw.lstrip()
     if path.suffix in (".jsonl", ".ndjson") or (stripped[:1] == "{" and "\n{" in raw.strip()):
         rows = []
