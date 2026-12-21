@@ -105,6 +105,7 @@ agentmortem run runs.jsonl -f markdown                     # for PRs and issues
 agentmortem run runs.jsonl -f json -o report.json          # every finding with step numbers
 agentmortem run runs.jsonl --fail-under 0.9                # exit 1 below 90%: CI gate
 agentmortem run runs.jsonl --save-html report.html --save-json report.json
+cat runs.jsonl | agentmortem run -                         # read from stdin
 ```
 
 ### Python API

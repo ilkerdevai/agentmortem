@@ -15,6 +15,9 @@ All notable changes to this project are documented here. The format follows
 - An input with no runs (an empty file or `[]`) now reports "No runs found in the input" instead of "Every run succeeded".
 - Input and tool files that start with a UTF-8 byte order mark (added by PowerShell redirects and Excel exports) now load instead of failing with `invalid JSON`.
 
+### Added
+- `agentmortem run -` reads runs from standard input, so traces can be piped in.
+
 ### Changed
 - README shows the supported Python versions straight from PyPI.
 

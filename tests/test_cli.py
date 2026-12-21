@@ -115,6 +115,20 @@ def test_empty_input_still_fails_the_ci_gate(tmp_path):
     assert main(["run", str(empty), "--fail-under", "0.9"]) == 1
 
 
+def test_runs_can_be_piped_through_stdin(monkeypatch, demo_runs, capsys):
+    data = demo_runs.read_bytes()
+    monkeypatch.setattr(sys, "stdin", io.TextIOWrapper(io.BytesIO(data), encoding="utf-8"))
+    assert main(["run", "-", "-f", "json"]) == 0
+    report = json.loads(capsys.readouterr().out)
+    assert report["summary"]["runs"] == 14
+
+
+def test_stdin_errors_name_stdin_not_a_file(monkeypatch, capsys):
+    monkeypatch.setattr(sys, "stdin", io.TextIOWrapper(io.BytesIO(b"{bad json"), encoding="utf-8"))
+    assert main(["run", "-"]) == 2
+    assert "<stdin>" in capsys.readouterr().err
+
+
 def test_metadata_files():
     import yaml
 

@@ -26,7 +26,7 @@ def _parser() -> argparse.ArgumentParser:
     sub = p.add_subparsers(dest="command", metavar="<command>")
 
     run = sub.add_parser("run", help="analyse agent runs (chat transcripts or OpenTelemetry traces)")
-    run.add_argument("traces", type=Path, help="JSONL/JSON of runs, or an OTLP/JSON trace export")
+    run.add_argument("traces", type=Path, help="JSONL/JSON of runs, or an OTLP/JSON trace export (use - for stdin)")
     run.add_argument(
         "-t", "--tools", type=Path, help="tool definitions (OpenAI, Anthropic or MCP style) to check calls"
     )
